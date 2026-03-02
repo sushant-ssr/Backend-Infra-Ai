@@ -10,6 +10,10 @@ class Post(BaseModel):
     complete:bool=False # by default true even if don't provide anything it pretends to complete
     satisfaction: Optional[int]= None  # If user don't provide the satisfaction of his work he use something but else if can be none
     # id:int  this is not kept as in post server createted it's id itself
+
+class Update(Post):
+    pass
+
  
 my_tasks=[{"title":"Task 1", "content": "Do homework", "id":1},
           {"title":"Task 2", "content": "Play guitar", "id":2},
@@ -74,3 +78,17 @@ def delete_tasks(id:int):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task not found")
     my_tasks.pop(index)
     return Response(status_code=status.HTTP_204_NO_CONTENT) # insted of the returning message we return by using response which can be special for delete only
+
+
+@app.put("/tasks/{id}")
+def update_tasks(update_task:Update, id: int):
+    index=find_index(id)
+    if index is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task not found")
+    update_dict=update_task.model_dump()
+    update_dict['id']=id
+    my_tasks[index]=update_dict
+    return{"update_task":update_dict}
+
+
+
