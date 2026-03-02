@@ -25,6 +25,13 @@ def root():
 def get_tasks():
     return my_tasks
 
+# retreiving through the id
+@app.get("/tasks/{id}")
+def get_tasks_by_id(id):
+    print(id)
+    return {"TASK":f"This is the task of id- {id}"}
+
+
 @app.post("/tasks")
 def create_tasks(new_task:Post):
     task_dict=new_task.model_dump() # instead of dict() use model_dump()
