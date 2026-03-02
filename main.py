@@ -22,6 +22,7 @@ def find_task(id:int):
     for i in my_tasks:
         if i["id"] == id:
             return i
+        
 @app.get("/")
 def root():
     return {'message':'Hello world'}
@@ -30,11 +31,19 @@ def root():
 def get_tasks():
     return my_tasks
 
+
+@app.get("/tasks/latest") # even this was correct i had to move above get("/tasks/{id}") as the path parameter looks similar to "/task/{id}" so latest would be considered as id in str so throws 422 error, So path order matters here,  we have to be careful when we accidentally route another path
+def get_latest_task():
+    task=my_tasks[len(my_tasks)-1]
+    return {"latest_task": task}
+
 # retreiving through the id
 @app.get("/tasks/{id}")
-def get_tasks_by_id(id):
-    task=find_task(int(id))
+def get_tasks_by_id(id:int):   # validating 1st in integer to avoid just reply of internal server error
+    task=find_task(id)
     return {"task":task}
+
+
 
 
 @app.post("/tasks")
@@ -43,3 +52,6 @@ def create_tasks(new_task:Post):
     task_dict['id']=randrange(1,100000)
     my_tasks.append(task_dict)
     return {"task":task_dict}
+
+
+
