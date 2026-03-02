@@ -17,6 +17,11 @@ my_tasks=[{"title":"Task 1", "content": "Do homework", "id":1},
           {"title":"Task 4", "content": "Do projects", "id":4},
           {"title":"Task 5", "content": "Make room clean", "id":5}
           ]
+
+def find_task(id:int):
+    for i in my_tasks:
+        if i["id"] == id:
+            return i
 @app.get("/")
 def root():
     return {'message':'Hello world'}
@@ -28,8 +33,8 @@ def get_tasks():
 # retreiving through the id
 @app.get("/tasks/{id}")
 def get_tasks_by_id(id):
-    print(id)
-    return {"TASK":f"This is the task of id- {id}"}
+    task=find_task(int(id))
+    return {"task":task}
 
 
 @app.post("/tasks")
