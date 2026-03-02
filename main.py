@@ -23,6 +23,13 @@ def find_task(id:int):
         if i["id"] == id:
             return i
         
+def find_index(id:int):
+    for index , task in enumerate(my_tasks):
+        if task['id']==id:
+            return int(index)
+    return None # explicitly return None to avoid crashing if any id is missing
+
+        
 @app.get("/")
 def root():
     return {'message':'Hello world'}
@@ -59,3 +66,11 @@ def create_tasks(new_task:Post):
 
 
 
+@app.delete("/tasks/{id}")
+def delete_tasks(id:int):
+    # let's found the specific id in the array with specific index
+    index=find_index(id)
+    if index is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task not found")
+    my_tasks.pop(index)
+    return Response(status_code=status.HTTP_204_NO_CONTENT) # insted of the returning message we return by using response which can be special for delete only
