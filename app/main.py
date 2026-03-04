@@ -54,7 +54,7 @@ def root():
 
 @app.get("/tasks")
 def get_tasks():
-    cursor.execute("""Select * from tasks""")
+    cursor.execute("""SELECT * FROM tasks""")
     tasks=cursor.fetchall()
     print(tasks)
     return {"data":tasks}
@@ -80,10 +80,10 @@ def get_tasks_by_id(id:int, response: Response):   # validating 1st in integer t
 
 @app.post("/tasks", status_code=status.HTTP_201_CREATED)
 def create_tasks(new_task:Post):
-    task_dict=new_task.model_dump() # instead of dict() use model_dump()
-    task_dict['id']=randrange(1,100000)
-    my_tasks.append(task_dict)
-    return {"task":task_dict}
+    cursor.execute("""INSERT INTO tasks (title, content, completed) VALUES (%s, %s, %s) RETURNING *""", (new_task.title, new_task.content, new_task.complete))
+    task=cursor.fetchone()
+    conn.commit() # to push the changes to the database with reference to the connection 'conn' to database
+    return {"new_task":task}
 
 
 
