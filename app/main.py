@@ -67,11 +67,10 @@ def get_latest_task():
 
 # retreiving through the id
 @app.get("/tasks/{id}")
-def get_tasks_by_id(id:int, response: Response):   # validating 1st in integer to avoid just reply of internal server error
-    task=find_task(id)
+def get_tasks_by_id(id:int): 
+    cursor.execute("""SELECT * FROM tasks WHERE id= %s""", (id,)) # must consider (id,) as tuple when single parameter given
+    task=cursor.fetchone()
     if not task:
-        # response.status_code=status.HTTP_404_NOT_FOUND
-        # return {"message": f"Task with id {id} was not found "}
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail= f"Task with id {id} was not found")
     return {"task":task}
 
