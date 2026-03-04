@@ -2,8 +2,10 @@ from fastapi import FastAPI, Response, status, HTTPException
 from typing import Optional
 from pydantic import BaseModel
 from random import randrange
-import psycopg2 as ps
+import psycopg2 as ps # uses psycopg2 as the "driver" to send commands to PostgreSQL.
 from psycopg2.extras import RealDictCursor 
+import time
+
 app=FastAPI()
 
 class Post(BaseModel):
@@ -14,12 +16,16 @@ class Post(BaseModel):
 class Update(Post):
     pass
 
-try:
-    conn=ps.connect(host='localhost', database='fastapi', user='postgres', password='sushant', cursor_factory=RealDictCursor) # RealDictCursor:By default, psycopg2 returns data as tuples (a list of values). When you use RealDictCursor, it returns data as Python dictionaries making easy for fastapi JSON 
-    cursor=conn.cursor()
-    print("Database connection was successful")
-except Exception as error:
-    print(f"Connecting to database failed due to {error}")
+while True: # tries to connect  to database continuosly
+    try:
+        conn=ps.connect(host='localhost', database='fastapi', user='postgres', password='sushant', cursor_factory=RealDictCursor) # RealDictCursor:By default, psycopg2 returns data as tuples (a list of values). When you use RealDictCursor, it returns data as Python dictionaries making easy for fastapi JSON 
+        cursor=conn.cursor()
+        print("Database connection was successful!")
+        break
+
+    except Exception as error:
+        print(f"Connecting to database failed due to {error}")
+        time.sleep(2) # added timer for 2 seconds to wait for 2 seconds before trying to reconnect while in loop 
     
 
  
@@ -48,7 +54,10 @@ def root():
 
 @app.get("/tasks")
 def get_tasks():
-    return my_tasks
+    cursor.execute("""Select * from tasks""")
+    tasks=cursor.fetchall()
+    print(tasks)
+    return {"data":tasks}
 
 
 @app.get("/tasks/latest") # even this was correct i had to move above get("/tasks/{id}") as the path parameter looks similar to "/task/{id}" so latest would be considered as id in str so throws 422 error, So path order matters here,  we have to be careful when we accidentally route another path
