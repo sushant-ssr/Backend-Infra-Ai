@@ -2,17 +2,25 @@ from fastapi import FastAPI, Response, status, HTTPException
 from typing import Optional
 from pydantic import BaseModel
 from random import randrange
+import psycopg2 as ps
+from psycopg2.extras import RealDictCursor 
 app=FastAPI()
 
 class Post(BaseModel):
     title: str
     content: str
     complete:bool=False # by default true even if don't provide anything it pretends to complete
-    satisfaction: Optional[int]= None  # If user don't provide the satisfaction of his work he use something but else if can be none
-    # id:int  this is not kept as in post server createted it's id itself
-
+    
 class Update(Post):
     pass
+
+try:
+    conn=ps.connect(host='localhost', database='fastapi', user='postgres', password='sushant', cursor_factory=RealDictCursor) # RealDictCursor:By default, psycopg2 returns data as tuples (a list of values). When you use RealDictCursor, it returns data as Python dictionaries making easy for fastapi JSON 
+    cursor=conn.cursor()
+    print("Database connection was successful")
+except Exception as error:
+    print(f"Connecting to database failed due to {error}")
+    
 
  
 my_tasks=[{"title":"Task 1", "content": "Do homework", "id":1},
