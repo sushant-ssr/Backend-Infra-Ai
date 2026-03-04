@@ -60,9 +60,10 @@ def get_tasks():
     return {"data":tasks}
 
 
-@app.get("/tasks/latest") # even this was correct i had to move above get("/tasks/{id}") as the path parameter looks similar to "/task/{id}" so latest would be considered as id in str so throws 422 error, So path order matters here,  we have to be careful when we accidentally route another path
+@app.get("/tasks/latest") # even this was correct i had to move above get("/tasks/{id}") as the path parameter looks similar to "/task/{id}" so "latest" would be considered as id in str so throws 422 error, So path order matters here,  we have to be careful when we accidentally route another path
 def get_latest_task():
-    task=my_tasks[len(my_tasks)-1]
+    cursor.execute("""SELECT * FROM tasks ORDER BY id DESC LIMIT 1""",(id,))
+    task=cursor.fetchone()
     return {"latest_task": task}
 
 # retreiving through the id
