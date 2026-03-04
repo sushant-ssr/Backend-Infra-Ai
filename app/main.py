@@ -11,7 +11,7 @@ app=FastAPI()
 class Post(BaseModel):
     title: str
     content: str
-    complete:bool=False # by default true even if don't provide anything it pretends to complete
+    completed:bool=False # by default true even if don't provide anything it pretends to complete
     
 class Update(Post):
     pass
@@ -80,7 +80,7 @@ def get_tasks_by_id(id:int):
 
 @app.post("/tasks", status_code=status.HTTP_201_CREATED)
 def create_tasks(new_task:Post):
-    cursor.execute("""INSERT INTO tasks (title, content, completed) VALUES (%s, %s, %s) RETURNING *""", (new_task.title, new_task.content, new_task.complete))
+    cursor.execute("""INSERT INTO tasks (title, content, completed) VALUES (%s, %s, %s) RETURNING *""", (new_task.title, new_task.content, new_task.completed))
     task=cursor.fetchone()
     conn.commit() # to push the changes to the database with reference to the connection 'conn' to database
     return {"new_task":task}
@@ -89,23 +89,22 @@ def create_tasks(new_task:Post):
 
 @app.delete("/tasks/{id}")
 def delete_tasks(id:int):
-    # let's found the specific id in the array with specific index
-    index=find_index(id)
-    if index is None:
+    cursor.execute("""DELETE FROM tasks WHERE id=%s RETURNING *""", (id,))
+    deleted_task=cursor.fetchone()
+    conn.commit()
+    if delete_tasks is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task not found")
-    my_tasks.pop(index)
-    return Response(status_code=status.HTTP_204_NO_CONTENT) # insted of the returning message we return by using response which can be special for delete only
+    return {"message": "Success", "deleted_data": deleted_task} 
 
 
 @app.put("/tasks/{id}")
 def update_tasks(update_task:Update, id: int):
-    index=find_index(id)
-    if index is None:
+    cursor.execute("""UPDATE tasks SET title=%s, content=%s, completed=%s WHERE id=%s RETURNING *""",(update_task.title, update_task.content, update_task.completed,id))
+    updated_task=cursor.fetchone()
+    conn.commit()  
+    if updated_task is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task not found")
-    update_dict=update_task.model_dump()
-    update_dict['id']=id
-    my_tasks[index]=update_dict
-    return{"update_task":update_dict}
+    return{"update_task":updated_task}
 
 
 
