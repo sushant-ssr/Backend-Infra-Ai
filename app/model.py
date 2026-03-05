@@ -1,6 +1,8 @@
 # every model reresents tables in our database
 from .database import Base
-from sqlalchemy import Column, Integer, String, Boolean, DateTime
+from sqlalchemy import Column, Integer, String, Boolean
+from sqlalchemy.sql.sqltypes import TIMESTAMP
+from sqlalchemy.sql.expression import text
 
 class Task(Base): # Task extending Base
     __tablename__="tasks"
@@ -8,5 +10,6 @@ class Task(Base): # Task extending Base
     id= Column(Integer,primary_key=True, nullable=False)
     title=Column(String, nullable=False)
     content=Column(String, nullable= False)
-    completed=Column(Boolean, default= False)
+    completed=Column(Boolean, server_default= 'FALSE', nullable=False) # one thing this sqlalchemy doesn't work for modifying the database, we have to delete and reconnect, so for this alembic is develop to modify and migrate the database
+    created_at=Column(TIMESTAMP(timezone=True), nullable=False, server_default=text('now()')) 
     
