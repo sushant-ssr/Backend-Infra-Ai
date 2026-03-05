@@ -1,7 +1,7 @@
 # this gonna handle our database connection
 
 from sqlalchemy import create_engine
-from sqlalchemy.orm import DeclarativeBase # this declares your db schema (tables, columns) and python classes (obj) all in one place
+from sqlalchemy.orm import declarative_base # this declares your db schema (tables, columns) and python classes (obj) all in one place
 from sqlalchemy.orm import sessionmaker
 
 SQLALCHEMY_DATABASE_URL='postgresql+psycopg2://postgres:sushant@localhost/fastapi'
@@ -24,5 +24,13 @@ SessionLocal=sessionmaker(autocommit=False, autoflush=False, bind=engine) # Sess
 # autoflush=False- won't automatically push changes to db memory, if True: automatically syncing to db while preparing your data can lead to unexpected results 
 # bond=engine- tells the sessions which database to talk to
 
-Base= DeclarativeBase()
+Base= declarative_base()
 
+# dependency: code with url of database can't talk to database without a session
+# everytime we get a request, we are going to get a session, then SQL commands will be able to be send in database
+def get_db():
+    db=SessionLocal()
+    try:
+        yield db # While a return statement is a "Final Goodbye" (it ends the function and gives back a value), yield is a "Pause and Be Right Back."
+    finally:
+        db.close()
