@@ -88,7 +88,7 @@ def update_tasks(update_task:Update, id: int, db:Session= Depends(get_db)):
     task=task_query.first()
     if task is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task not found")
-    task.update(update_task.model_dump(), synchronize_session=False)
+    task_query.update(update_task.model_dump(), synchronize_session=False)  # type:ignore
     db.commit()
     db.refresh(task)
     return{"update_task":task}
