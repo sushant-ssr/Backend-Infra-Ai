@@ -62,7 +62,8 @@ def get_tasks_by_id(id:int, db: Session= Depends(get_db)):
 #FastAPI takes your SQLAlchemy object, converts it into JSON, and sends it back to the user. Because of the refresh, the user will see the id assigned by the database.
 @app.post("/tasks", status_code=status.HTTP_201_CREATED)
 def create_tasks(new_task:Post, db: Session= Depends(get_db)):
-    task=model.Task(title=new_task.title, content= new_task.content, completed=new_task.completed)
+    # task=model.Task(title=new_task.title, content= new_task.content, completed=new_task.completed) # this way can be inefficient if there will be many more columns so what we can do is we can unpack the new_task.dict() or new_task.model_dump() dicctionary. 1st thing must is to convert new_task to dictionary
+    task=model.Task(**new_task.model_dump())
     db.add(task) # add the data
     db.commit()   # make changes
     db.refresh(task) # 	Python gets the latest DB values
