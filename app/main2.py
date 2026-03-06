@@ -52,7 +52,8 @@ def get_latest_task(db: Session= Depends(get_db)):
 # retreiving through the id
 @app.get("/tasks/{id}")
 def get_tasks_by_id(id:int, db: Session= Depends(get_db)): 
-    task=db.query(model.Task).get(id)
+    task=db.query(model.Task).get(id) # this works for the primary key only
+    # task=db.query(model.Task).filter(model.Task.id==id).all() # this works for filtering like using WHERE
     if not task:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail= f"Task with id {id} was not found")
     return {"task":task}
@@ -66,29 +67,31 @@ def create_tasks(new_task:Post, db: Session= Depends(get_db)):
     task=model.Task(**new_task.model_dump())
     db.add(task) # add the data
     db.commit()   # make changes
-    db.refresh(task) # 	Python gets the latest DB values
+    db.refresh(task) # 	Python gets the latest DB values. refresh() is like a Sync Button. It tells Python: "Go back to the database, look at the row for this task, and update my local Python variable with any new info you find
     return {"new_task":task}
 
 
 
 @app.delete("/tasks/{id}")
-def delete_tasks(id:int):
-    cursor.execute("""DELETE FROM tasks WHERE id=%s RETURNING *""", (id,))
-    deleted_task=cursor.fetchone()
-    conn.commit()
-    if delete_tasks is None:
+def delete_tasks(id:int, db: Session= Depends(get_db)):
+    task= db.query(model.Task).filter(model.Task.id==id)
+    if task.first() is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task not found")
-    return {"message": "Success", "deleted_data": deleted_task} 
+    task.delete(synchronize_session='fetch') # Use synchronize_session=False to make your API a tiny bit faster when you don't care about the Python object anymore. # synchronize_session='fetch' (The default/safe way): SQLAlchemy has to look through all the objects in your "Notebook" and find which ones were just deleted to cross them out.
+    db.commit()
+    return {"message": "Success"} 
 
 
 @app.put("/tasks/{id}")
-def update_tasks(update_task:Update, id: int):
-    cursor.execute("""UPDATE tasks SET title=%s, content=%s, completed=%s WHERE id=%s RETURNING *""",(update_task.title, update_task.content, update_task.completed,id))
-    updated_task=cursor.fetchone()
-    conn.commit()  
-    if updated_task is None:
+def update_tasks(update_task:Update, id: int, db:Session= Depends(get_db)): 
+    task_query=db.query(model.Task).filter(model.Task.id ==id)
+    task=task_query.first()
+    if task is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task not found")
-    return{"update_task":updated_task}
+    task.update(update_task.model_dump(), synchronize_session=False)
+    db.commit()
+    db.refresh(task)
+    return{"update_task":task}
 
 
 
