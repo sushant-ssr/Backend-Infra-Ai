@@ -9,11 +9,11 @@ SQLALCHEMY_DATABASE_URL='postgresql+psycopg2://postgres:sushant@localhost/fastap
 # from sqlalchemy import URL
 
 # url_object = URL.create(
-#     "postgresql+pg8000",
-#     username="dbuser",
-#     password="kx@jj5/g",  # plain (unescaped) text
-#     host="pghost10",
-#     database="appdb",
+#     "postgresql+psycopg2",
+#     username="postgres",
+#     password="sushant",  # plain (unescaped) text
+#     host="localhost",
+#     database="fastapi",
 # )
 
 engine=create_engine(SQLALCHEMY_DATABASE_URL)
