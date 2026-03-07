@@ -1,11 +1,5 @@
-# done using raw sql i.e using pyscopg2
-from fastapi import FastAPI, Response, status, HTTPException, Depends
-from typing import Optional
-from pydantic import BaseModel
-from random import randrange
-import psycopg2 as ps # uses psycopg2 as the "driver" to send commands to Task_contentgreSQL.
-from psycopg2.extras import RealDictCursor 
-import time
+# done using sqlalchemy
+from fastapi import FastAPI, status, HTTPException, Depends
 from . import model
 from .database import engine, get_db
 from sqlalchemy.orm import Session
@@ -13,32 +7,15 @@ from .schema import Task_content
 
 model.Base.metadata.create_all(bind=engine) # this creates actual physical table in the database
 
-
-
 app=FastAPI()
-
-
     
 class Update(Task_content):
     pass
-
-while True: # tries to connect  to database continuosly
-    try:
-        conn=ps.connect(host='localhost', database='fastapi', user='postgres', password='sushant', cursor_factory=RealDictCursor) # RealDictCursor:By default, psycopg2 returns data as tuples (a list of values). When you use RealDictCursor, it returns data as Python dictionaries making easy for fastapi JSON 
-        cursor=conn.cursor()
-        print("Database connection was successful!")
-        break
-
-    except Exception as error:
-        print(f"Connecting to database failed due to {error}")
-        time.sleep(2) # added timer for 2 seconds to wait for 2 seconds before trying to reconnect while in loop 
-    
 
 @app.get("/tasks")
 def test_tasks(db: Session = Depends(get_db)): #anytime we perform the operation with sqlalchemy we have to pass the parameter of SESSION 
     tasks=db.query(model.Task).all()
     return {"data":tasks}
-
 
 
 
