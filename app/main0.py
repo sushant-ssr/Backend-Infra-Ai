@@ -4,14 +4,14 @@ from pydantic import BaseModel
 from random import randrange
 app=FastAPI()
 
-class Post(BaseModel):
+class Task_content(BaseModel):
     title: str
     content: str
     complete:bool=False # by default true even if don't provide anything it pretends to complete
     satisfaction: Optional[int]= None  # If user don't provide the satisfaction of his work he use something but else if can be none
     # id:int  this is not kept as in post server createted it's id itself
 
-class Update(Post):
+class Update(Task_content):
     pass
 
  
@@ -62,7 +62,7 @@ def get_tasks_by_id(id:int, response: Response):   # validating 1st in integer t
 
 
 @app.post("/tasks", status_code=status.HTTP_201_CREATED)
-def create_tasks(new_task:Post):
+def create_tasks(new_task:Task_content):
     task_dict=new_task.model_dump() # instead of dict() use model_dump()
     task_dict['id']=randrange(1,100000)
     my_tasks.append(task_dict)

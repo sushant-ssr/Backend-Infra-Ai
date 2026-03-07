@@ -3,18 +3,18 @@ from fastapi import FastAPI, Response, status, HTTPException
 from typing import Optional
 from pydantic import BaseModel
 from random import randrange
-import psycopg2 as ps # uses psycopg2 as the "driver" to send commands to PostgreSQL.
+import psycopg2 as ps # uses psycopg2 as the "driver" to send commands to Task_contentgreSQL.
 from psycopg2.extras import RealDictCursor 
 import time
 
 app=FastAPI()
 
-class Post(BaseModel):
+class Task_content(BaseModel):
     title: str
     content: str
     completed:bool=False # by default true even if don't provide anything it pretends to complete
     
-class Update(Post):
+class Update(Task_content):
     pass
 
 while True: # tries to connect  to database continuosly
@@ -58,7 +58,7 @@ def get_tasks_by_id(id:int):
 
 
 @app.post("/tasks", status_code=status.HTTP_201_CREATED)
-def create_tasks(new_task:Post):
+def create_tasks(new_task:Task_content):
     cursor.execute("""INSERT INTO tasks (title, content, completed) VALUES (%s, %s, %s) RETURNING *""", (new_task.title, new_task.content, new_task.completed))
     task=cursor.fetchone()
     conn.commit() # to push the changes to the database with reference to the connection 'conn' to database

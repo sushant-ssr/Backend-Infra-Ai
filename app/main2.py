@@ -3,12 +3,13 @@ from fastapi import FastAPI, Response, status, HTTPException, Depends
 from typing import Optional
 from pydantic import BaseModel
 from random import randrange
-import psycopg2 as ps # uses psycopg2 as the "driver" to send commands to PostgreSQL.
+import psycopg2 as ps # uses psycopg2 as the "driver" to send commands to Task_contentgreSQL.
 from psycopg2.extras import RealDictCursor 
 import time
 from . import model
 from .database import engine, get_db
 from sqlalchemy.orm import Session
+from .schema import Task_content
 
 model.Base.metadata.create_all(bind=engine) # this creates actual physical table in the database
 
@@ -16,12 +17,9 @@ model.Base.metadata.create_all(bind=engine) # this creates actual physical table
 
 app=FastAPI()
 
-class Post(BaseModel):
-    title: str
-    content: str
-    completed:bool=False # by default true even if don't provide anything it pretends to complete
+
     
-class Update(Post):
+class Update(Task_content):
     pass
 
 while True: # tries to connect  to database continuosly
@@ -62,7 +60,7 @@ def get_tasks_by_id(id:int, db: Session= Depends(get_db)):
 
 #FastAPI takes your SQLAlchemy object, converts it into JSON, and sends it back to the user. Because of the refresh, the user will see the id assigned by the database.
 @app.post("/tasks", status_code=status.HTTP_201_CREATED)
-def create_tasks(new_task:Post, db: Session= Depends(get_db)):
+def create_tasks(new_task:Task_content, db: Session= Depends(get_db)):
     # task=model.Task(title=new_task.title, content= new_task.content, completed=new_task.completed) # this way can be inefficient if there will be many more columns so what we can do is we can unpack the new_task.dict() or new_task.model_dump() dicctionary. 1st thing must is to convert new_task to dictionary
     task=model.Task(**new_task.model_dump())
     db.add(task) # add the data
