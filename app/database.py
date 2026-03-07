@@ -16,7 +16,7 @@ SQLALCHEMY_DATABASE_URL='postgresql+psycopg2://postgres:sushant@localhost/fastap
 #     database="fastapi",
 # )
 
-engine=create_engine(SQLALCHEMY_DATABASE_URL)
+engine=create_engine(SQLALCHEMY_DATABASE_URL) # engine factory to connect to database in sqlalchemy
 
 SessionLocal=sessionmaker(autocommit=False, autoflush=False, bind=engine) # Session factory
 # SessionLocal()- everytime we call it it crete new idetical session obj 

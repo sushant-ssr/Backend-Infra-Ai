@@ -65,8 +65,8 @@ def update_tasks(update_task:Update, id: int, db:Session= Depends(get_db)):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task not found")
     task_query.update(update_task.model_dump(), synchronize_session=False)  # type:ignore
     db.commit()
-    db.refresh(task)
+    db.refresh(task) # if any proper change of adding or modifying to see change write refresh()
     return{"update_task":task}
 
 
-
+# sychronize_session= False, 'evalute', 'fetch'::= When you run a bulk delete, SQLAlchemy sends a command directly to the database. However, your Python program might still have objects in its memory that "think" they still exist. This parameter tells SQLAlchemy how to handle those stale objects
