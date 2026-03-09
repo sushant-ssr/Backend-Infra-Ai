@@ -89,3 +89,13 @@ def create_users(new_user:UserCreate,db: Session= Depends(get_db)):
         db.rollback()
         raise HTTPException(status_code=400, detail="User already exists")
     return new_user
+
+# let's the user info based on the id
+@app.get("/users/{id}",status_code=status.HTTP_302_FOUND ,response_model=UserOut)
+def get_users(id:int, db: Session= Depends(get_db)):
+    user=db.query(model.User).filter(model.User.id==id).first()
+
+    if not user:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"User with {id} is not found")
+    
+    return user
