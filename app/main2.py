@@ -3,7 +3,7 @@ from fastapi import FastAPI, status, HTTPException, Depends
 from . import model
 from .database import engine, get_db
 from sqlalchemy.orm import Session
-from .schema import Task_content, Response_task
+from .schema import Task_content, Response_task, UserCreate, UserOut
 from typing import List
 
 model.Base.metadata.create_all(bind=engine) # this creates actual physical table in the database
@@ -70,3 +70,17 @@ def update_tasks(update_task:Task_content, id: int, db:Session= Depends(get_db))
 
 
 # sychronize_session= False, 'evalute', 'fetch'::= When you run a bulk delete, SQLAlchemy sends a command directly to the database. However, your Python program might still have objects in its memory that "think" they still exist. This parameter tells SQLAlchemy how to handle those stale objects
+
+
+
+@app.post("/users", status_code=status.HTTP_201_CREATED, response_model=UserOut)
+def create_users(new_user:UserCreate,db: Session= Depends(get_db)):
+    new_user= model.User(**new_user.model_dump())
+    try:
+        db.add(new_user)
+        db.commit()
+        db.refresh(new_user)
+    except:
+        db.rollback()
+        raise HTTPException(status_code=400, detail="User already exists")
+    return new_user

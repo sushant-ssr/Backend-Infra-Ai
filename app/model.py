@@ -13,3 +13,11 @@ class Task(Base): # Task extending Base
     completed=Column(Boolean, server_default= 'FALSE', nullable=False) # one thing this sqlalchemy doesn't work for modifying the database, we have to delete and reconnect, so for this alembic is develop to modify and migrate the database
     created_at=Column(TIMESTAMP(timezone=True), nullable=False, server_default=text('now()')) 
     
+
+class User(Base):
+    __tablename__="users"
+    id= Column(Integer,primary_key=True, nullable=False)
+    email=Column(String, nullable=False, unique=True)
+    password=Column(String, nullable=False)
+    created_at=Column(TIMESTAMP(timezone=True), nullable=False, server_default=text('now()')) 
+
