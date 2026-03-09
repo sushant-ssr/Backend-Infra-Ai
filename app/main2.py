@@ -5,11 +5,8 @@ from .database import engine, get_db
 from sqlalchemy.orm import Session
 from .schema import Task_content, Response_task, UserCreate, UserOut
 from typing import List
-from passlib.context import CryptContext
+from .utils import hash
 
-pwd_context=CryptContext(schemes=["argon2"], deprecated='auto')
-# schemes=["bcrypt"]:  tells the context to use the bcrypt algorithm as the primary method for hashing.
-# deprecated='auto': This allows the system to identify old password hashes when a user logs in, so you can automatically re-hash them using the new, better algorithm without the user noticing.
 model.Base.metadata.create_all(bind=engine) # this creates actual physical table in the database
 
 app=FastAPI()
@@ -80,7 +77,7 @@ def update_tasks(update_task:Task_content, id: int, db:Session= Depends(get_db))
 @app.post("/users", status_code=status.HTTP_201_CREATED, response_model=UserOut)
 def create_users(new_user:UserCreate,db: Session= Depends(get_db)):
     # hash the password
-    hashed_password=pwd_context.hash(new_user.password) 
+    hashed_password= hash(new_user.password)
     new_user.password=hashed_password
     
     new_user= model.User(**new_user.model_dump())
