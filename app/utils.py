@@ -9,3 +9,7 @@ pwd_context=CryptContext(schemes=["argon2"], deprecated='auto')
 # just creating the function that is called for hashing each time we call to avoid all these complex code
 def hash(password: str):
     return pwd_context.hash(password)
+
+# checking logic for if the hashed password matched or not for login process
+def verify(plain_password, hashed_password):
+    return pwd_context.verify(plain_password, hashed_password)
