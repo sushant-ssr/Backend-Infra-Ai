@@ -8,22 +8,24 @@ from typing import List
 
 model.Base.metadata.create_all(bind=engine) # this creates actual physical table in the database
 
-router=APIRouter()
+router=APIRouter(
+    prefix="/tasks"
+)
 
-@router.get("/tasks", response_model=List[Response_task]) #  you are returning a list of tasks from the database, but your response_model is likely defined as a single task schema. So, List[] is used here
+@router.get("/", response_model=List[Response_task]) #  you are returning a list of tasks from the database, but your response_model is likely defined as a single task schema. So, List[] is used here
 def test_tasks(db: Session = Depends(get_db)): #anytime we perform the operation with sqlalchemy we have to pass the parameter of SESSION 
     tasks=db.query(model.Task).all()
     return tasks
 
 
 
-@router.get("/tasks/latest", response_model=Response_task) # even this was correct i had to move above get("/tasks/{id}") as the path parameter looks similar to "/task/{id}" so "latest" would be considered as id in str so throws 422 error, So path order matters here,  we have to be careful when we accidentally route another path
+@router.get("/latest", response_model=Response_task) # even this was correct i had to move above get("/tasks/{id}") as the path parameter looks similar to "/task/{id}" so "latest" would be considered as id in str so throws 422 error, So path order matters here,  we have to be careful when we accidentally route another path
 def get_latest_task(db: Session= Depends(get_db)):
     tasks=db.query(model.Task).order_by(model.Task.id.desc()).first()
     return tasks
 
 # retreiving through the id
-@router.get("/tasks/{id}", response_model=Response_task)
+@router.get("/{id}", response_model=Response_task)
 def get_tasks_by_id(id:int, db: Session= Depends(get_db)): 
     task=db.query(model.Task).get(id) # this works for the primary key only
     # task=db.query(model.Task).filter(model.Task.id==id).all() # this works for filtering like using WHERE

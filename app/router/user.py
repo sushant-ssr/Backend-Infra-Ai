@@ -9,9 +9,11 @@ from ..utils import hash
 
 model.Base.metadata.create_all(bind=engine) # this creates actual physical table in the database
 
-router=APIRouter()
+router=APIRouter(
+    prefix="/users"
+)
 
-@router.post("/users", status_code=status.HTTP_201_CREATED, response_model=UserOut)
+@router.post("/", status_code=status.HTTP_201_CREATED, response_model=UserOut)
 def create_users(new_user:UserCreate,db: Session= Depends(get_db)):
     # hash the password
     hashed_password= hash(new_user.password)
@@ -28,7 +30,7 @@ def create_users(new_user:UserCreate,db: Session= Depends(get_db)):
     return new_user
 
 # let's the user info based on the id
-@router.get("/users/{id}",status_code=status.HTTP_302_FOUND ,response_model=UserOut)
+@router.get("/{id}",status_code=status.HTTP_302_FOUND ,response_model=UserOut)
 def get_users(id:int, db: Session= Depends(get_db)):
     user=db.query(model.User).filter(model.User.id==id).first()
 
