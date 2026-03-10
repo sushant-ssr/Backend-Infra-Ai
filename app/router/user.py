@@ -10,7 +10,8 @@ from ..utils import hash
 model.Base.metadata.create_all(bind=engine) # this creates actual physical table in the database
 
 router=APIRouter(
-    prefix="/users"
+    prefix="/users",
+    tags=['Users']
 )
 
 @router.post("/", status_code=status.HTTP_201_CREATED, response_model=UserOut)
@@ -30,7 +31,7 @@ def create_users(new_user:UserCreate,db: Session= Depends(get_db)):
     return new_user
 
 # let's the user info based on the id
-@router.get("/{id}",status_code=status.HTTP_302_FOUND ,response_model=UserOut)
+@router.get("/{id}",status_code=status.HTTP_200_OK ,response_model=UserOut)
 def get_users(id:int, db: Session= Depends(get_db)):
     user=db.query(model.User).filter(model.User.id==id).first()
 

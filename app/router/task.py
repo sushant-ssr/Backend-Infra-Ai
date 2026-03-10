@@ -9,7 +9,8 @@ from typing import List
 model.Base.metadata.create_all(bind=engine) # this creates actual physical table in the database
 
 router=APIRouter(
-    prefix="/tasks"
+    prefix="/tasks",
+    tags=['Tasks']
 )
 
 @router.get("/", response_model=List[Response_task]) #  you are returning a list of tasks from the database, but your response_model is likely defined as a single task schema. So, List[] is used here
