@@ -1,5 +1,5 @@
 # done using sqlalchemy
-from fastapi import FastAPI, status, HTTPException, Depends
+from fastapi import FastAPI, status, HTTPException, Depends, APIRouter
 from .. import model
 from ..database import engine, get_db
 from sqlalchemy.orm import Session
@@ -9,9 +9,9 @@ from ..utils import hash
 
 model.Base.metadata.create_all(bind=engine) # this creates actual physical table in the database
 
-app=FastAPI()
+router=APIRouter()
 
-@app.post("/users", status_code=status.HTTP_201_CREATED, response_model=UserOut)
+@router.post("/users", status_code=status.HTTP_201_CREATED, response_model=UserOut)
 def create_users(new_user:UserCreate,db: Session= Depends(get_db)):
     # hash the password
     hashed_password= hash(new_user.password)
@@ -28,7 +28,7 @@ def create_users(new_user:UserCreate,db: Session= Depends(get_db)):
     return new_user
 
 # let's the user info based on the id
-@app.get("/users/{id}",status_code=status.HTTP_302_FOUND ,response_model=UserOut)
+@router.get("/users/{id}",status_code=status.HTTP_302_FOUND ,response_model=UserOut)
 def get_users(id:int, db: Session= Depends(get_db)):
     user=db.query(model.User).filter(model.User.id==id).first()
 
