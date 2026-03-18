@@ -1,10 +1,11 @@
 # done using sqlalchemy
 from fastapi import FastAPI, status, HTTPException, Depends, APIRouter
-from .. import model
+from .. import model, oauth2
 from ..database import engine, get_db
 from sqlalchemy.orm import Session
 from ..schema import Task_content, Response_task
 from typing import List
+
 
 model.Base.metadata.create_all(bind=engine) # this creates actual physical table in the database
 
@@ -38,12 +39,13 @@ def get_tasks_by_id(id:int, db: Session= Depends(get_db)):
 
 #FastAPI takes your SQLAlchemy object, converts it into JSON, and sends it back to the user. Because of the refresh, the user will see the id assigned by the database.
 @router.post("/tasks", status_code=status.HTTP_201_CREATED, response_model=Response_task)
-def create_tasks(new_task:Task_content, db: Session= Depends(get_db)):
+def create_tasks(new_task:Task_content, db: Session= Depends(get_db), get_current_user: int = Depends(oauth2.get_current_user)): # By adding Depends(oauth2.get_current_user), you are telling FastAPI: "Nobody can create a task unless they are logged in." Your create_tasks code never even runs for unauthenticated users. It keeps your database clean from spam.
+    
     # task=model.Task(title=new_task.title, content= new_task.content, completed=new_task.completed) # this way can be inefficient if there will be many more columns so what we can do is we can unpack the new_task.dict() or new_task.model_dump() dicctionary. 1st thing must is to convert new_task to dictionary
-    task=model.Task(**new_task.model_dump())
+    task=model.Task(**new_task.model_dump()) # ** takes all the keys and values from your dictionary and "unpacks" them into the exact format the database model needs. 
     db.add(task) # add the data
     db.commit()   # make changes
-    db.refresh(task) # 	Python gets the latest DB values. refresh() is like a Sync Button. It tells Python: "Go back to the database, look at the row for this task, and update my local Python variable with any new info you find
+    db.refresh(task) # 	Python gets the latest DB values. refresh() is like a Sync ( the process of ensuring that the data on two or more devices is consistent and up to date) Button. It tells Python: "Go back to the database, look at the row for this task, and update my local Python variable with any new info you find
     return task
 
 
@@ -65,6 +67,8 @@ def update_tasks(update_task:Task_content, id: int, db:Session= Depends(get_db))
     if task is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task not found")
     task_query.update(update_task.model_dump(), synchronize_session=False)  # type:ignore
+    #  SQLAlchemy’s update() method accepts a dictionary where the keys match your database column names.
+    # update ( except deictioany directly so  ** required)
     db.commit()
     db.refresh(task) # if any proper change of adding or modifying to see change write refresh()
     return task

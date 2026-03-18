@@ -20,7 +20,7 @@ def create_users(new_user:UserCreate,db: Session= Depends(get_db)):
     hashed_password= hash(new_user.password)
     new_user.password=hashed_password
     
-    new_user= model.User(**new_user.model_dump())
+    new_user= model.User(**new_user.model_dump()) # The database receives the hash, keeping the user's real password safe.
     try:
         db.add(new_user)
         db.commit()
@@ -30,7 +30,7 @@ def create_users(new_user:UserCreate,db: Session= Depends(get_db)):
         raise HTTPException(status_code=400, detail="User already exists")
     return new_user
 
-# let's the user info based on the id
+# let's the user see info based on the id
 @router.get("/{id}",status_code=status.HTTP_200_OK ,response_model=UserOut)
 def get_users(id:int, db: Session= Depends(get_db)):
     user=db.query(model.User).filter(model.User.id==id).first()
