@@ -1,5 +1,6 @@
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, ConfigDict
 from datetime import datetime
+from typing import Optional
 
 class Task_content(BaseModel):
     title: str
@@ -8,13 +9,10 @@ class Task_content(BaseModel):
 
 
 class Response_task(Task_content):
-    created_at: datetime
-    pass 
-    # looks similar to Task_content but in postman we saw Task_content provided even time and id to which is not important for the users
-
-    class Config:
-        from_attributes=True
-        # Objects vs. Dictionaries: SQLAlchemy returns Objects (where you access data like task.title). Pydantic usually expects Dictionaries (like task["title"]). This setting tells Pydantic: "It’s okay to read data using dots (attributes) instead of brackets."
+    created_at: datetime 
+    # looks similar to Task_content but in postman we saw Task_content provided only title, content, completed butt if time to which is not important for the users, Use respose task
+    model_config = ConfigDict(from_attributes=True)
+        # Objects vs. Dictionaries: SQLAlchemy returns Objects (where you access data like task.title). Pydantic usually expects Dictionaries (like task["title"]). This setting tells Pydantic: "It’s okay to read data using dots (attributes) instead of brackets.",  Pydantic expect dictionary but database objects are not in dictionary so this line is needed
 
 class UserCreate(BaseModel):
     email: EmailStr
@@ -30,6 +28,15 @@ class UserOut(BaseModel):
         from_attribute=True
 
 
-class UserLogin(BaseModel):
+class UserLogin(BaseModel): # this is not needed if you are using OAuth2PasswordRequestForm
     email: EmailStr
     password: str
+
+
+# for verification of if user logged in or if valid or not still
+class Token(BaseModel):
+    access_token:str
+    token_type:str
+
+class TokenData(BaseModel): # the data we embedded into  access token like id, expire time.
+    id: Optional[str]=None
