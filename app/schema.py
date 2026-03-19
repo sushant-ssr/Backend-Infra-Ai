@@ -10,7 +10,8 @@ class Task_content(BaseModel):
 
 class Response_task(Task_content):
     created_at: datetime 
-    # looks similar to Task_content but in postman we saw Task_content provided only title, content, completed butt if time to which is not important for the users, Use respose task
+    owner_id: int
+    # looks similar to Task_content but in postman we saw Task_content provided only title, content, completed but if time to which is not important for the users, Use respose task
     model_config = ConfigDict(from_attributes=True)
         # Objects vs. Dictionaries: SQLAlchemy returns Objects (where you access data like task.title). Pydantic usually expects Dictionaries (like task["title"]). This setting tells Pydantic: "It’s okay to read data using dots (attributes) instead of brackets.",  Pydantic expect dictionary but database objects are not in dictionary so this line is needed
 
