@@ -15,20 +15,21 @@ router=APIRouter(
 )
 
 @router.get("/", response_model=List[Response_task]) #  you are returning a list of tasks from the database, but your response_model is likely defined as a single task schema. So, List[] is used here
-def test_tasks(db: Session = Depends(get_db)): #anytime we perform the operation with sqlalchemy we have to pass the parameter of SESSION 
+def test_tasks(db: Session = Depends(get_db), current_user_id: int = Depends(oauth2.get_current_user)): #anytime we perform the operation with sqlalchemy we have to pass the parameter of SESSION 
+    print(current_user_id)
     tasks=db.query(model.Task).all()
     return tasks
 
 
 
 @router.get("/latest", response_model=Response_task) # even this was correct i had to move above get("/tasks/{id}") as the path parameter looks similar to "/task/{id}" so "latest" would be considered as id in str so throws 422 error, So path order matters here,  we have to be careful when we accidentally route another path
-def get_latest_task(db: Session= Depends(get_db)):
+def get_latest_task(db: Session= Depends(get_db), current_user_id: int = Depends(oauth2.get_current_user)):
     tasks=db.query(model.Task).order_by(model.Task.id.desc()).first()
     return tasks
 
 # retreiving through the id
 @router.get("/{id}", response_model=Response_task)
-def get_tasks_by_id(id:int, db: Session= Depends(get_db)): 
+def get_tasks_by_id(id:int, db: Session= Depends(get_db),  current_user_id: int = Depends(oauth2.get_current_user)): 
     task=db.query(model.Task).get(id) # this works for the primary key only
     # task=db.query(model.Task).filter(model.Task.id==id).all() # this works for filtering like using WHERE
     if not task:
@@ -38,9 +39,10 @@ def get_tasks_by_id(id:int, db: Session= Depends(get_db)):
 
 
 #FastAPI takes your SQLAlchemy object, converts it into JSON, and sends it back to the user. Because of the refresh, the user will see the id assigned by the database.
-@router.post("/tasks", status_code=status.HTTP_201_CREATED, response_model=Response_task)
-def create_tasks(new_task:Task_content, db: Session= Depends(get_db), get_current_user: int = Depends(oauth2.get_current_user)): # By adding Depends(oauth2.get_current_user), you are telling FastAPI: "Nobody can create a task unless they are logged in." Your create_tasks code never even runs for unauthenticated users. It keeps your database clean from spam.
+@router.post("/", status_code=status.HTTP_201_CREATED, response_model=Response_task)
+def create_tasks(new_task:Task_content, db: Session= Depends(get_db), current_user_id: int = Depends(oauth2.get_current_user)): # By adding Depends(oauth2.get_current_user), you are telling FastAPI: "Nobody can create a task unless they are logged in." Your create_tasks code never even runs for unauthenticated users. It keeps your database clean from spam. now this create_tasks is now dependency to get_current_user. this forces users to have to be logged in before they actually create task
     
+    print(current_user_id)
     # task=model.Task(title=new_task.title, content= new_task.content, completed=new_task.completed) # this way can be inefficient if there will be many more columns so what we can do is we can unpack the new_task.dict() or new_task.model_dump() dicctionary. 1st thing must is to convert new_task to dictionary
     task=model.Task(**new_task.model_dump()) # ** takes all the keys and values from your dictionary and "unpacks" them into the exact format the database model needs. 
     db.add(task) # add the data
@@ -50,8 +52,8 @@ def create_tasks(new_task:Task_content, db: Session= Depends(get_db), get_curren
 
 
 
-@router.delete("/tasks/{id}")
-def delete_tasks(id:int, db: Session= Depends(get_db)):
+@router.delete("/{id}")
+def delete_tasks(id:int, db: Session= Depends(get_db), current_user_id: int = Depends(oauth2.get_current_user)):
     task= db.query(model.Task).filter(model.Task.id==id)
     if task.first() is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task not found")
@@ -60,8 +62,8 @@ def delete_tasks(id:int, db: Session= Depends(get_db)):
     return {"message": "Successfully deleted"} 
 
 
-@router.put("/tasks/{id}")
-def update_tasks(update_task:Task_content, id: int, db:Session= Depends(get_db)): 
+@router.put("/{id}")
+def update_tasks(update_task:Task_content, id: int, db:Session= Depends(get_db), current_user_id: int = Depends(oauth2.get_current_user)): 
     task_query=db.query(model.Task).filter(model.Task.id ==id)
     task=task_query.first()
     if task is None:

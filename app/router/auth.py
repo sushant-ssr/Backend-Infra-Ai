@@ -11,7 +11,7 @@ router= APIRouter(
 OAuth2PasswordRequestForm is essentially a built-in replacement for your UserLogin model. It has its own internal logic to handle the incoming data.
 Your class: Expects JSON with an email field.
 OAuth2 Form: Expects Form Data with a username field."""
-@router.post('/login')
+@router.post('/login', response_model= schema.Token)
 # def login(user_credentials: schema.UserLogin, db: Session=Depends(database.get_db)):
 def login(user_credentials: OAuth2PasswordRequestForm= Depends(), db: Session=Depends(database.get_db)):
     # OAuth2PasswordRequestForm have not email, it uses username & passwords,  it's job is to go into the Body of the request, find username and password, and pull them out.
