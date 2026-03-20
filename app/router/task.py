@@ -4,7 +4,7 @@ from .. import model, oauth2
 from ..database import engine, get_db
 from sqlalchemy.orm import Session
 from ..schema import Task_content, Response_task
-from typing import List
+from typing import List, Optional
 
 
 model.Base.metadata.create_all(bind=engine) # this creates actual physical table in the database
@@ -15,9 +15,9 @@ router=APIRouter(
 )
 
 @router.get("/", response_model=List[Response_task]) #  you are returning a list of tasks from the database, but your response_model is likely defined as a single task schema. So, List[] is used here
-def test_tasks(db: Session = Depends(get_db), current_user_id: model.User = Depends(oauth2.get_current_user)): #anytime we perform the operation with sqlalchemy we have to pass the parameter of SESSION 
-    print(current_user_id.id)
-    tasks=db.query(model.Task).filter(model.Task.owner_id== current_user_id.id).all()
+def test_tasks(db: Session = Depends(get_db), current_user_id: model.User = Depends(oauth2.get_current_user), skip: int = 0, limit: int = 10, search: Optional[str]=""): #anytime we perform the operation with sqlalchemy we have to pass the parameter of SESSION 
+    # {{URL}}tasks?limit=2&skip=1&search=Watch%20movie:- some url for example
+    tasks=db.query(model.Task).filter( model.Task.owner_id== current_user_id.id, model.Task.title.contains(search)).limit(limit).offset(skip).all()
     return tasks
 
 
