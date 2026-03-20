@@ -3,6 +3,7 @@ from .database import Base
 from sqlalchemy import Column, Integer, String, Boolean, ForeignKey
 from sqlalchemy.sql.sqltypes import TIMESTAMP
 from sqlalchemy.sql.expression import text
+from sqlalchemy.orm import relationship
 
 class Task(Base): # Task extending Base
     __tablename__="tasks"
@@ -13,6 +14,12 @@ class Task(Base): # Task extending Base
     completed=Column(Boolean, server_default= 'FALSE', nullable=False) # one thing this sqlalchemy doesn't work for modifying the database, we have to delete and reconnect, so for this alembic is develop to modify and migrate the database
     created_at=Column(TIMESTAMP(timezone=True), nullable=False, server_default=text('now()')) 
     owner_id= Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False) # cascade: when we delete the foreign key or parent table, then the contents of that connected child table 
+    owner = relationship("User")
+""""
+In your database, you already have a Foreign Key (owner_id). That is just a number (like 5). A number doesn't tell you the user's name or email.
+A Relationship tells Python: "Hey, whenever I have a Task, go find the full User profile that matches that ID."
+
+"""
 
 class User(Base):
     __tablename__="users"
