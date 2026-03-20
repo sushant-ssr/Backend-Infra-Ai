@@ -1,6 +1,6 @@
 # every model reresents tables in our database
 from .database import Base
-from sqlalchemy import Column, Integer, String, Boolean
+from sqlalchemy import Column, Integer, String, Boolean, ForeignKey
 from sqlalchemy.sql.sqltypes import TIMESTAMP
 from sqlalchemy.sql.expression import text
 
@@ -12,7 +12,7 @@ class Task(Base): # Task extending Base
     content=Column(String, nullable= False)
     completed=Column(Boolean, server_default= 'FALSE', nullable=False) # one thing this sqlalchemy doesn't work for modifying the database, we have to delete and reconnect, so for this alembic is develop to modify and migrate the database
     created_at=Column(TIMESTAMP(timezone=True), nullable=False, server_default=text('now()')) 
-    
+    owner_id= Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False) # cascade: when we delete the foreign key or parent table, then the contents of that connected child table 
 
 class User(Base):
     __tablename__="users"
