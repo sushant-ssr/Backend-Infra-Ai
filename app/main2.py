@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from . import model
 from .database import engine
 from .router import task,user, auth
+from .config import settings
 model.Base.metadata.create_all(bind=engine) # this creates actual physical table in the database
 
 app=FastAPI()

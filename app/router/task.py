@@ -30,7 +30,7 @@ def get_latest_task(db: Session= Depends(get_db), current_user_id: model.User = 
 # retreiving through the id
 @router.get("/{id}", response_model=Response_task)
 def get_tasks_by_id(id:int, db: Session= Depends(get_db),  current_user_id: model.User = Depends(oauth2.get_current_user)): 
-    task=db.query(model.Task).filter(model.Task.owner_id== current_user_id.id).first() # this works for the primary key only
+    task=db.query(model.Task).filter(model.Task.id==id).first() # this works for the primary key only
     # task=db.query(model.Task).filter(model.Task.id==id).all() # this works for filtering like using WHERE
     if not task:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail= f"Task with id {id} was not found")

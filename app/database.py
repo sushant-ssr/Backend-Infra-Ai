@@ -3,8 +3,9 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base # this declares your db schema (tables, columns) and python classes (obj) all in one place
 from sqlalchemy.orm import sessionmaker
+from .config import settings 
 
-SQLALCHEMY_DATABASE_URL='postgresql+psycopg2://postgres:sushant@localhost/fastapi'
+SQLALCHEMY_DATABASE_URL=f'postgresql://{settings.database_username}:{settings.database_password}@{settings.database_hostname}:{settings.database_port}/{settings.database_name}'
 
 # from sqlalchemy import URL
 
