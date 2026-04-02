@@ -19,13 +19,13 @@ SQLALCHEMY_DATABASE_URL=f'postgresql://{settings.database_username}:{settings.da
 
 engine=create_engine(SQLALCHEMY_DATABASE_URL) # engine factory to connect to database in sqlalchemy
 
-SessionLocal=sessionmaker(autocommit=False, autoflush=False, bind=engine) # Session factory
+SessionLocal=sessionmaker(autocommit=False, autoflush=False, bind=engine) # Session factory, Connect : Opens the door to the database.
 # SessionLocal()- everytime we call it it crete new idetical session obj 
 # autocommit=False- changes are not automatically saved to database after every single command
 # autoflush=False- won't automatically push changes to db memory, if True: automatically syncing to db while preparing your data can lead to unexpected results 
 # bond=engine- tells the sessions which database to talk to
 
-Base= declarative_base()
+Base= declarative_base() # glue between python class and table 
 
 # dependency: code with url of database can't talk to database without a session
 # everytime we get a request, we are going to get a session, then SQL commands will be able to be send in database

@@ -18,7 +18,10 @@ class UserOut(BaseModel):
     created_at: datetime
 
     class Config:
-        from_attribute=True
+        from_attribute=True  # You’ll notice you rarely see it in your UserCreate or TaskCreate classes. Here is the logic:
+                            #UserCreate: Data comes from the User (Postman) as JSON (a dictionary). Pydantic knows how to read that naturally. No config needed.
+                            #UserOut / Response_task: Data comes from the Database as a complex SQLAlchemy object. Pydantic needs help reading it. Config is required.
+
 
 class Response_task(Task_content):
     created_at: datetime 

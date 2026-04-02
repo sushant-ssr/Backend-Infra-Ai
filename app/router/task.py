@@ -14,22 +14,41 @@ router=APIRouter(
     tags=['Tasks']
 )
 
+# remember: Depend() is use  for “Before running this function, run something else and give me the result.” so it is written in parameter to make something ready already before running function
+
 @router.get("/", response_model=List[Response_task]) #  you are returning a list of tasks from the database, but your response_model is likely defined as a single task schema. So, List[] is used here
-def test_tasks(db: Session = Depends(get_db), current_user_id: model.User = Depends(oauth2.get_current_user), skip: int = 0, limit: int = 10, search: Optional[str]=""): #anytime we perform the operation with sqlalchemy we have to pass the parameter of SESSION 
+def test_tasks(db: Session = Depends(get_db), current_user: model.User = Depends(oauth2.get_current_user), skip: int = 0, limit: int = 10, search: Optional[str]=""): #anytime we perform the operation with sqlalchemy we have to pass the parameter of SESSION 
     # {{URL}}tasks?limit=2&skip=1&search=Watch%20movie:- some url for example
-    tasks=db.query(model.Task).filter( model.Task.owner_id== current_user_id.id, model.Task.title.contains(search)).limit(limit).offset(skip).all()
+    tasks=db.query(model.Task).filter( model.Task.owner_id== current_user.id, model.Task.title.contains(search)).limit(limit).offset(skip).all()
     return tasks
 
+"""
+Flow
+a) get_db()
+Creates DB session
+b) get_current_user()
+
+Internally:
+
+Extract token
+Verify JWT
+Get user_id
+
+Query DB:
+
+user = db.query(User).filter(User.id == token_data.id).first()
+Return full User object
+"""
 
 
 @router.get("/latest", response_model=Response_task) # even this was correct i had to move above get("/tasks/{id}") as the path parameter looks similar to "/task/{id}" so "latest" would be considered as id in str so throws 422 error, So path order matters here,  we have to be careful when we accidentally route another path
-def get_latest_task(db: Session= Depends(get_db), current_user_id: model.User = Depends(oauth2.get_current_user)):
-    tasks=db.query(model.Task).filter(model.Task.owner_id== current_user_id.id).order_by(model.Task.id.desc()).first()
+def get_latest_task(db: Session= Depends(get_db), current_user: model.User = Depends(oauth2.get_current_user)):
+    tasks=db.query(model.Task).filter(model.Task.owner_id== current_user.id).order_by(model.Task.id.desc()).first()
     return tasks
 
 # retreiving through the id
 @router.get("/{id}", response_model=Response_task)
-def get_tasks_by_id(id:int, db: Session= Depends(get_db),  current_user_id: model.User = Depends(oauth2.get_current_user)): 
+def get_tasks_by_id(id:int, db: Session= Depends(get_db),  current_user: model.User = Depends(oauth2.get_current_user)): 
     task=db.query(model.Task).filter(model.Task.id==id).first() # this works for the primary key only
     # task=db.query(model.Task).filter(model.Task.id==id).all() # this works for filtering like using WHERE
     if not task:
@@ -40,10 +59,12 @@ def get_tasks_by_id(id:int, db: Session= Depends(get_db),  current_user_id: mode
 
 #FastAPI takes your SQLAlchemy object, converts it into JSON, and sends it back to the user. Because of the refresh, the user will see the id assigned by the database.
 @router.post("/", status_code=status.HTTP_201_CREATED, response_model=Response_task)
-def create_tasks(new_task:Task_content, db: Session= Depends(get_db), current_user_id: model.User = Depends(oauth2.get_current_user)): # By adding Depends(oauth2.get_current_user), you are telling FastAPI: "Nobody can create a task unless they are logged in." Your create_tasks code never even runs for unauthenticated users. It keeps your database clean from spam. now this create_tasks is now dependency to get_current_user. this forces users to have to be logged in before they actually create task
+def create_tasks(new_task:Task_content, db: Session= Depends(get_db), current_user: model.User = Depends(oauth2.get_current_user)): # By adding Depends(oauth2.get_current_user), you are telling FastAPI: "Nobody can create a task unless they are logged in." Your create_tasks code never even runs for unauthenticated users. It keeps your database clean from spam. now this create_tasks is now dependency to get_current_user. this forces users to have to be logged in before they actually create task
     
     # task=model.Task(title=new_task.title, content= new_task.content, completed=new_task.completed) # this way can be inefficient if there will be many more columns so what we can do is we can unpack the new_task.dict() or new_task.model_dump() dicctionary. 1st thing must is to convert new_task to dictionary
-    task=model.Task(owner_id=current_user_id.id, **new_task.model_dump()) # ** takes all the keys and values from your dictionary and "unpacks" them into the exact format the database model needs. 
+    task=model.Task(owner_id=current_user.id, **new_task.model_dump()) # ** takes all the keys and values from your dictionary and "unpacks" them into the exact format the database model needs. # 2. Unpack it into another function or model like another_task = TaskModel(**task_dict)
+# This is exactly the same as:
+# another_task = TaskModel(title="Buy milk", priority=1)
     db.add(task) # add the data
     db.commit()   # make changes
     db.refresh(task) # 	Python gets the latest DB values. refresh() is like a Sync ( the process of ensuring that the data on two or more devices is consistent and up to date) Button. It tells Python: "Go back to the database, look at the row for this task, and update my local Python variable with any new info you find
@@ -52,14 +73,14 @@ def create_tasks(new_task:Task_content, db: Session= Depends(get_db), current_us
 
 
 @router.delete("/{id}")
-def delete_tasks(id:int, db: Session= Depends(get_db), current_user_id: model.User = Depends(oauth2.get_current_user)):
+def delete_tasks(id:int, db: Session= Depends(get_db), current_user: model.User = Depends(oauth2.get_current_user)):
     task_query= db.query(model.Task).filter(model.Task.id==id)
-    task: model.Task | None =task_query.first()
-
+    task: model.Task | None =task_query.first() # its like either model.task or None
+    # Run the query and give me the first result if it exists, otherwise give me None
     if task is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task not found")
     
-    if bool(task.owner_id != current_user_id.id): # had to add  bool() as the logic is right but still showing error, so i force Pylance to stop analyzing the SQLAlchemy logic and just look at the result.
+    if bool(task.owner_id != current_user.id): # had to add  bool() as the logic is right but still showing error, so i force Pylance to stop analyzing the SQLAlchemy logic and just look at the result.
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Not Authorized to perform  requested action")
 
     task_query.delete(synchronize_session='fetch') # Use synchronize_session=False to make your API a tiny bit faster when you don't care about the Python object anymore. # synchronize_session='fetch' (The default/safe way): SQLAlchemy has to look through all the objects in your "Notebook" and find which ones were just deleted to cross them out.
@@ -68,12 +89,12 @@ def delete_tasks(id:int, db: Session= Depends(get_db), current_user_id: model.Us
 
 
 @router.put("/{id}")
-def update_tasks(update_task:Task_content, id: int, db:Session= Depends(get_db), current_user_id: model.User = Depends(oauth2.get_current_user)): 
+def update_tasks(update_task:Task_content, id: int, db:Session= Depends(get_db), current_user: model.User = Depends(oauth2.get_current_user)): 
     task_query=db.query(model.Task).filter(model.Task.id ==id)
     task=task_query.first()
     if task is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task not found")
-    if bool(task.owner_id != current_user_id.id):
+    if bool(task.owner_id != current_user.id):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Not Authorized to perform  requested action")
     task_query.update(update_task.model_dump(), synchronize_session=False)  # type:ignore
     #  SQLAlchemy’s update() method accepts a dictionary where the keys match your database column names.

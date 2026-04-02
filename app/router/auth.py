@@ -27,7 +27,7 @@ def login(user_credentials: OAuth2PasswordRequestForm= Depends(), db: Session=De
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Invalid  credentials")
     # create token
     access_token=oauth2.create_access_token(data={"user_id": user.id}) # remember this is the data we put in payload so we can give anything like id, name....
-    
-    # return token
+    # In the world of JWTs, the Payload is the "backpack" of the token. It’s the middle section of that long encrypted string where you store the actual data
+    #  The access_token is the Key you give the guest. They need to see it to use it, but they shouldn't let anyone else copy it!
     return {"access_token":access_token, "token_type":"bearer"}
 

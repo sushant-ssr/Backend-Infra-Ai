@@ -19,6 +19,7 @@ class Task(Base): # Task extending Base
 In your database, you already have a Foreign Key (owner_id). That is just a number (like 5). A number doesn't tell you the user's name or email.
 A Relationship tells Python: "Hey, whenever I have a Task, go find the full User profile that matches that ID."
 
+having foreign key only help to have id and need extra query for user info but with relationship() we can directly have the user info
 """
 
 class User(Base):
