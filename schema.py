@@ -1,6 +1,7 @@
-from pydantic import BaseModel, EmailStr, ConfigDict
+from pydantic import BaseModel, EmailStr, ConfigDict, Field
 from datetime import datetime
 from typing import Optional
+from typing import Annotated
 
 class Task_content(BaseModel):
     title: str
@@ -46,3 +47,9 @@ class Token(BaseModel):
 
 class TokenData(BaseModel): # the data we embedded into  access token like id, expire time.
     id: Optional[str]=None
+
+
+# schema for voting
+class Vote(BaseModel):
+    task_id:int
+    dir:Annotated[int, Field(ge=0, le=1)] # for the 1 means to like 0 means to remove like the task
