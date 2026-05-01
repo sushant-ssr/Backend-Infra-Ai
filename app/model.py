@@ -29,3 +29,9 @@ class User(Base):
     password=Column(String, nullable=False)
     created_at=Column(TIMESTAMP(timezone=True), nullable=False, server_default=text('now()')) 
 
+
+# creating table for the votes table that assuming that task of any individual can be seen by other and vote/ like them
+class Votes(Base):
+    __tablename__="votes"
+    user_id=Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    task_id=Column(Integer, ForeignKey("tasks.id", ondelete="CASCADE"), primary_key=True)

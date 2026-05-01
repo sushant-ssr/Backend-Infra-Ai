@@ -3,7 +3,8 @@ from fastapi import FastAPI, status, HTTPException, Depends, APIRouter
 from .. import model, oauth2
 from ..database import engine, get_db
 from sqlalchemy.orm import Session
-from ..schema import Task_content, Response_task
+from sqlalchemy import func # access to function like count() in database
+from ..schema import Task_content, Response_task, TaskOut
 from typing import List, Optional
 
 
@@ -16,11 +17,13 @@ router=APIRouter(
 
 # remember: Depend() is use  for “Before running this function, run something else and give me the result.” so it is written in parameter to make something ready already before running function
 
-@router.get("/", response_model=List[Response_task]) #  you are returning a list of tasks from the database, but your response_model is likely defined as a single task schema. So, List[] is used here
-def test_tasks(db: Session = Depends(get_db), current_user: model.User = Depends(oauth2.get_current_user), skip: int = 0, limit: int = 10, search: Optional[str]=""): #anytime we perform the operation with sqlalchemy we have to pass the parameter of SESSION 
+
+@router.get("/", response_model=List[TaskOut]) #  you are returning a list of tasks from the database, but your response_model is likely defined as a single task schema. So, List[] is used here
+def get_tasks(db: Session = Depends(get_db), current_user: model.User = Depends(oauth2.get_current_user), skip: int = 0, limit: int = 10, search: Optional[str]=""): #anytime we perform the operation with sqlalchemy we have to pass the parameter of SESSION 
     # {{URL}}tasks?limit=2&skip=1&search=Watch%20movie:- some url for example
-    tasks=db.query(model.Task).filter( model.Task.owner_id== current_user.id, model.Task.title.contains(search)).limit(limit).offset(skip).all()
-    return tasks
+    # i used this as url in postman:- {{URL}}tasks?limit=2&skip=1
+    results= db.query(model.Task, func.count(model.Votes.task_id).label("votes")).join(model.Votes, model.Votes.task_id==model.Task.id, isouter=True).group_by(model.Task.id).filter( model.Task.owner_id== current_user.id, model.Task.title.contains(search)).limit(limit).offset(skip).all() # for outer left join as by default the data of join is in the inner left join # label helps for naming the count as vote
+    return results
 
 """
 Flow
@@ -41,15 +44,15 @@ Return full User object
 """
 
 
-@router.get("/latest", response_model=Response_task) # even this was correct i had to move above get("/tasks/{id}") as the path parameter looks similar to "/task/{id}" so "latest" would be considered as id in str so throws 422 error, So path order matters here,  we have to be careful when we accidentally route another path
+@router.get("/latest", response_model=TaskOut) # even this was correct i had to move above get("/tasks/{id}") as the path parameter looks similar to "/task/{id}" so "latest" would be considered as id in str so throws 422 error, So path order matters here,  we have to be careful when we accidentally route another path
 def get_latest_task(db: Session= Depends(get_db), current_user: model.User = Depends(oauth2.get_current_user)):
-    tasks=db.query(model.Task).filter(model.Task.owner_id== current_user.id).order_by(model.Task.id.desc()).first()
+    tasks=db.query(model.Task, func.count(model.Votes.task_id).label("votes")).join(model.Votes, model.Votes.task_id==model.Task.id, isouter=True).group_by(model.Task.id).filter(model.Task.owner_id== current_user.id).order_by(model.Task.id.desc()).first()
     return tasks
 
 # retreiving through the id
-@router.get("/{id}", response_model=Response_task)
+@router.get("/{id}", response_model=TaskOut)
 def get_tasks_by_id(id:int, db: Session= Depends(get_db),  current_user: model.User = Depends(oauth2.get_current_user)): 
-    task=db.query(model.Task).filter(model.Task.id==id).first() # this works for the primary key only
+    task=db.query(model.Task, func.count(model.Votes.task_id).label("votes")).join(model.Votes, model.Votes.task_id==model.Task.id, isouter=True).group_by(model.Task.id).filter(model.Task.id==id).first() # this works for the primary key only
     # task=db.query(model.Task).filter(model.Task.id==id).all() # this works for filtering like using WHERE
     if not task:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail= f"Task with id {id} was not found")

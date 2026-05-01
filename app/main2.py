@@ -3,7 +3,7 @@
 from fastapi import FastAPI
 from . import model
 from .database import engine
-from .router import task,user, auth
+from .router import task,user, auth, vote
 from .config import settings
 model.Base.metadata.create_all(bind=engine) # this creates actual physical table in the database
 
@@ -13,5 +13,6 @@ app=FastAPI()
 app.include_router(task.router)
 app.include_router(user.router)
 app.include_router(auth.router)
+app.include_router(vote.router)
 
 
