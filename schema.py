@@ -32,7 +32,12 @@ class Response_task(Task_content):
     model_config = ConfigDict(from_attributes=True)
         # Objects vs. Dictionaries: SQLAlchemy returns Objects (where you access data like task.title). Pydantic usually expects Dictionaries (like task["title"]). This setting tells Pydantic: "It’s okay to read data using dots (attributes) instead of brackets.",  Pydantic expect dictionary but database objects are not in dictionary so this line is needed
 
+class TaskOut(BaseModel): # Use BaseModel here, not Task_content Do not inherit from Task_content here, because the data coming from your query isn't a "Task with extra fields"—it is a Dictionary containing a Task and a Count.
+    Task: Response_task
+    votes: int
 
+    class Config:
+        from_attributes = True  # Mandatory for SQLAlchemy compatibility
 
 
 class UserLogin(BaseModel): # this is not needed if you are using OAuth2PasswordRequestForm
@@ -53,3 +58,4 @@ class TokenData(BaseModel): # the data we embedded into  access token like id, e
 class Vote(BaseModel):
     task_id:int
     dir:Annotated[int, Field(ge=0, le=1)] # for the 1 means to like 0 means to remove like the task
+
