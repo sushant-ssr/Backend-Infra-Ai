@@ -7,7 +7,9 @@ from . import model
 from .database import engine
 from .router import vote
 from .config import settings
-model.Base.metadata.create_all(bind=engine) # this creates actual physical table in the database
+
+# this is no longer needed as we use alembic creates table now so no longer needed this
+# model.Base.metadata.create_all(bind=engine) # this creates actual physical table in the database
 
 app=FastAPI()
     
