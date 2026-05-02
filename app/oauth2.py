@@ -1,7 +1,9 @@
 import jwt
 from jose import JWTError
 from datetime import datetime, timedelta, timezone
-from . import schema, database, model
+
+from app import database, model
+from . import schema
 from sqlalchemy.orm import Session
 from fastapi import Depends, status , HTTPException
 from fastapi.security import OAuth2PasswordBearer # OAuth2PasswordBearer is a utility class from FastAPI that handles the "handshake" between your API and the user's browser (or tools like Swagger UI). Think of it as a security guard that checks every person entering a building to see if they have a specific badge (the Token).

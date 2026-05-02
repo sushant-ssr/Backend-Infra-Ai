@@ -1,9 +1,11 @@
 # this is considered as not managed code for the path operation so we make the router with these codes into task.py and user.py
 # done using sqlalchemy
 from fastapi import FastAPI
+
+from app.router import auth, task, user
 from . import model
 from .database import engine
-from .router import task,user, auth, vote
+from .router import vote
 from .config import settings
 model.Base.metadata.create_all(bind=engine) # this creates actual physical table in the database
 

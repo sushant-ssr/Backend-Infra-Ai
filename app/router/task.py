@@ -1,6 +1,8 @@
 # done using sqlalchemy
 from fastapi import FastAPI, status, HTTPException, Depends, APIRouter
-from .. import model, oauth2
+
+from .. import model
+from .. import oauth2
 from ..database import engine, get_db
 from sqlalchemy.orm import Session
 from sqlalchemy import func # access to function like count() in database
