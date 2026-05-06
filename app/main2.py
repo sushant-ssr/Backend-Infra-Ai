@@ -13,6 +13,9 @@ from fastapi.middleware.cors import CORSMiddleware
 # model.Base.metadata.create_all(bind=engine) # this creates actual physical table in the database
 
 app=FastAPI()
+@app.get("/")
+def root():
+    return {"message":"Hello world!"}
 
 #origins=["https://www.google.com"] # if we want to make google to talk to this
 origins=["*"]
@@ -32,6 +35,3 @@ app.include_router(auth.router)
 app.include_router(vote.router)
 
 
-@app.get("/")
-def root():
-    return {"message":"Hello world!"}
