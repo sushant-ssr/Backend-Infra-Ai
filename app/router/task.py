@@ -14,7 +14,7 @@ model.Base.metadata.create_all(bind=engine) # this creates actual physical table
 
 router=APIRouter(
     prefix="/tasks",
-    tags=['Tasks']
+    tags=['To-Tasks']
 )
 
 # remember: Depend() is use  for “Before running this function, run something else and give me the result.” so it is written in parameter to make something ready already before running function
