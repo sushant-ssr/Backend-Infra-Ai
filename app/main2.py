@@ -15,7 +15,7 @@ from fastapi.middleware.cors import CORSMiddleware
 app=FastAPI()
 @app.get("/")
 def root():
-    return {"message":"Hello world!"}
+    return {"message":"Hello world !"}
 
 #origins=["https://www.google.com"] # if we want to make google to talk to this
 origins=["*"]
