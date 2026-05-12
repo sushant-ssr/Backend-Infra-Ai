@@ -18,8 +18,7 @@ class UserOut(BaseModel):
     email: EmailStr
     created_at: datetime
 
-    class Config:
-        from_attribute=True  # You’ll notice you rarely see it in your UserCreate or TaskCreate classes. Here is the logic:
+    model_config = ConfigDict(from_attributes=True)  # You’ll notice you rarely see it in your UserCreate or TaskCreate classes. Here is the logic:
                             #UserCreate: Data comes from the User (Postman) as JSON (a dictionary). Pydantic knows how to read that naturally. No config needed.
                             #UserOut / Response_task: Data comes from the Database as a complex SQLAlchemy object. Pydantic needs help reading it. Config is required.
 
@@ -36,8 +35,7 @@ class TaskOut(BaseModel): # Use BaseModel here, not Task_content Do not inherit 
     Task: Response_task
     votes: int
 
-    class Config:
-        from_attributes = True  # Mandatory for SQLAlchemy compatibility
+    model_config = ConfigDict(from_attributes=True)  # Mandatory for SQLAlchemy compatibility
 
 
 class UserLogin(BaseModel): # this is not needed if you are using OAuth2PasswordRequestForm
