@@ -7,7 +7,7 @@ pwd_context=CryptContext(schemes=["argon2"], deprecated='auto')
 # deprecated='auto': This allows the system to identify old password hashes when a user logs in, so you can automatically re-hash them using the new, better algorithm without the user noticing.
 
 # just creating the function that is called for hashing each time we call to avoid all these complex code
-def hash(password: str):
+def hash_password(password: str):
     return pwd_context.hash(password)
 
 # checking logic for if the hashed password matched or not for login process

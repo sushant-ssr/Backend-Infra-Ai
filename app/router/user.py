@@ -5,7 +5,7 @@ from ..database import engine, get_db
 from sqlalchemy.orm import Session
 from ..schema import  UserCreate, UserOut
 from typing import List
-from ..utils import hash
+from ..utils import hash_password
 
 model.Base.metadata.create_all(bind=engine) # this creates actual physical table in the database
 
@@ -17,7 +17,7 @@ router=APIRouter(
 @router.post("/", status_code=status.HTTP_201_CREATED, response_model=UserOut)
 def create_users(new_user:UserCreate,db: Session= Depends(get_db)):
     # hash the password
-    hashed_password= hash(new_user.password)
+    hashed_password= hash_password(new_user.password)
     new_user.password=hashed_password
     
     new_user= model.User(**new_user.model_dump()) # The database receives the hash, keeping the user's real password safe.
