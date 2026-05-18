@@ -24,9 +24,9 @@ def login(user_credentials: OAuth2PasswordRequestForm= Depends(), db: Session=De
     }"""
     user=db.query(model.User).filter(model.User.email== user_credentials.username).first()
     if not user:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail= "Invalid Credentials")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail= "Invalid credentials")
     if not utils.verify(user_credentials.password, user.password):
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Invalid  credentials")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Invalid credentials")
     # create token
     access_token=oauth2.create_access_token(data={"user_id": user.id}) # remember this is the data we put in payload so we can give anything like id, name....
     # In the world of JWTs, the Payload is the "backpack" of the token. It’s the middle section of that long encrypted string where you store the actual data
