@@ -7,6 +7,8 @@ from sqlalchemy.orm import declarative_base # this declares your db schema (tabl
 from sqlalchemy.orm import sessionmaker
 from app.database import get_db, Base
 import pytest
+from app.oauth2 import create_access_token
+from app import model
 
 SQLALCHEMY_DATABASE_URL=f'postgresql://{settings.database_username}:{settings.database_password}@{settings.database_hostname}:{settings.database_port}/{settings.database_name}_test' 
 #SQLALCHEMY_DATABASE_URL="postgresql://postgres:sushant@localhost:5432/fastapi_test"
@@ -52,13 +54,66 @@ def client(session):
     # 1. drop all the tables 2. Create table 3. runs the test  # benefit of doing this we can see the currents tates of the db
 
 
+# Creates a User: It automatically sends a POST request to your /users/ API endpoint with a sample email and password
 
-@pytest.fixture
+# Fixture runs first: Creates user -> Modifies data -> Hands it over.
+# Test runs second: Uses that ready-made user data to test other features (like liking a post, buying an item, or logging out).
+@pytest.fixture # The test_user fixture acts as a setup helper that runs before your actual test. It handles the boring, repetitive work of preparing test data so your actual tests stay clean and short.
 def test_user(client):
     user_data= {"email": "raut@gmail.com", "password": "password123"}
     res = client.post("/users/", json=user_data)
     assert res.status_code==201
     print(res.json())
     new_user=res.json()
-    new_user['password']=user_data['password']
+    new_user['password']=user_data['password'] # Appends the Password: Because secure backends hash passwords and do not return them in plain text, this line new_user['password']=user_data['password'] manually adds the plain-text password back into the dictionary.
     return new_user
+
+
+
+@pytest.fixture
+def token(test_user):
+    return create_access_token({"user_id": test_user['id']})
+
+# basically what it is doing is that took the normal client and adding specific header that we get from the token fixture
+@pytest.fixture
+def authorized_client(client, token): # what this does is that it make client authorized which we used  'client' was not authorized
+    client.headers= {
+        **client.headers, "Authorization": f"Bearer {token}"
+    }
+    return client
+
+
+@pytest.fixture
+def test_tasks(test_user,session):
+    task_data = [
+        {
+            "title": "1st title",
+            "content": " 1st title",
+            "owner_id": test_user['id']
+        },
+        {
+            "title": "2nd title",
+            "content": "2nd title",
+            "owner_id": test_user['id']
+        },
+        {
+            "title": "3rd title",
+            "content": "3rd title",
+            "owner_id": test_user['id']
+        }
+    ]
+
+    def create_tasks_func(task):
+        return model.Task(**task)
+    
+    task_map= map(create_tasks_func, task_data)
+
+    task=list(task_map)
+    session.add_all(task)
+    # session.add_all([model.Task(title = "1st title", content= " 1st content", owner_id= test_user['id']),
+    #                  model.Task(title = "2nd title", content= " 2nd content", owner_id= test_user['id']),
+    #                  model.Task(title = "3rd title", content= " 3rd content", owner_id= test_user['id'])
+    #                  ]) # this is hard coded i can use map for this
+    session.commit()
+    tasks=session.query(model.Task).all()
+    return tasks
