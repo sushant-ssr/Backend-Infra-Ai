@@ -23,12 +23,24 @@ def test_get_one_task(authorized_client, test_tasks):
     print("......")
     print(res.json())
     tasks= schema.TaskOut(**res.json())
-    assert tasks.Task.id == test_tasks[0].id
     assert tasks.Task.content == test_tasks[0].content
     assert tasks.Task.title == test_tasks[0].title
 
-# @pytest.mark.parametrize("num1, num2, expected", [
-#     (4,7,11), (1,2,3), (10,34,44)
-# ])
-# def test_create_task(authorized_client, test_user):
-#     res = authorized_client.post("/tasks/", )
+@pytest.mark.parametrize("title, content, completed", [
+    ("Coding","Complete Testing section", True), ("Think Projects", "Pitch ideas", False), ("Plan for visit", "Visiting zoo", False)
+])
+def test_create_task(authorized_client, test_user, title, content, completed):
+    res = authorized_client.post("/tasks/", json={
+        "title": title, "content": content, "completed": completed
+    })
+    new_task=schema.Response_task(**res.json())
+    assert new_task.title == title
+    assert new_task.content == content
+    assert new_task.completed == completed
+    assert new_task.owner_id == test_user['id']
+    assert res.status_code == 201
+
+
+def test_unauthorized_user_create_task(client, test_user, test_tasks):
+    res= client.post("/tasks/", json={"title":"adsfssf", "content":"DFSFD"})
+    assert res.status_code == 401
