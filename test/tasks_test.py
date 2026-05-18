@@ -56,3 +56,29 @@ def test_delete_tasks_success(authorized_client, test_tasks, test_user):
 def test_delete_tasks_not_exist(authorized_client, test_tasks, test_user):
     res = authorized_client.delete(f"/tasks/505050")
     assert res.status_code == 404
+
+
+def test_update_tasks(authorized_client, test_user, test_tasks):
+    data = {
+        "title" : "updated title",
+        "content" : "The content that is updated is nice",
+        "completed" : True
+    }
+    res = authorized_client.put(f"/tasks/{test_tasks[0].id}", json = data)
+    updated_tasks = schema.Task_content(**res.json())
+    assert res.status_code == 200
+    assert updated_tasks.title == data['title']
+    assert updated_tasks.content == data['content']
+
+def test_unuthorized_update_task(client, test_tasks, test_user):
+    res = client.put(f"/tasks/{test_tasks[0].id}")
+    assert res.status_code == 401
+
+def test_update_tasks_not_exist(authorized_client, test_tasks, test_user):
+    data = {
+        "title" : "updated title",
+        "content" : "The content that is updated is nice",
+        "completed" : True
+    }
+    res = authorized_client.put(f"/tasks/505050", json = data)
+    assert res.status_code == 404
