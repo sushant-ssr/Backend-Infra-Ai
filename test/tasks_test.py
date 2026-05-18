@@ -44,3 +44,15 @@ def test_create_task(authorized_client, test_user, title, content, completed):
 def test_unauthorized_user_create_task(client, test_user, test_tasks):
     res= client.post("/tasks/", json={"title":"adsfssf", "content":"DFSFD"})
     assert res.status_code == 401
+
+def test_unuthorized_delete_task(client, test_tasks, test_user):
+    res = client.delete(f"/tasks/{test_tasks[0].id}")
+    assert res.status_code == 401
+
+def test_delete_tasks_success(authorized_client, test_tasks, test_user):
+    res = authorized_client.delete(f"/tasks/{test_tasks[0].id}")
+    assert res.status_code == 200
+    
+def test_delete_tasks_not_exist(authorized_client, test_tasks, test_user):
+    res = authorized_client.delete(f"/tasks/505050")
+    assert res.status_code == 404
