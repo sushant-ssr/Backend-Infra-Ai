@@ -4,7 +4,6 @@ from typing import Optional
 from typing import Annotated
 
 class Task_content(BaseModel):
-    id : int
     title: str
     content: str
     completed:bool # by default false even if don't provide anything it pretends to incomplete
