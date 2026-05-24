@@ -11,7 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 
 # this is no longer needed as we use alembic creates table now so no longer needed this
-# model.Base.metadata.create_all(bind=engine) # this creates actual physical table in the database
+model.Base.metadata.create_all(bind=engine) # this creates actual physical table in the database
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
