@@ -4,8 +4,11 @@ on: [push, pull_request]
 
 jobs:
   job1:
-    environment: 
-        name: testing
+    runs-on: ubuntu-latest
+    
+    # 1. Clean up this section so it aligns perfectly:
+    environment: testing
+    
     env: 
       DATABASE_HOSTNAME: ${{secrets.DATABASE_HOSTNAME}}
       DATABASE_PORT: ${{secrets.DATABASE_PORT}}
@@ -31,7 +34,7 @@ jobs:
           --health-timeout 5s
           --health-retries 5
 
-    runs-on: ubuntu-latest
+    
     steps:
       - name: Pulling github repository
         uses: actions/checkout@v6
