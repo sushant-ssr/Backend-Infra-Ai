@@ -10,7 +10,7 @@ from ..schema import Task_content, Response_task, TaskOut
 from typing import List, Optional
 
 
-model.Base.metadata.create_all(bind=engine) # this creates actual physical table in the database
+# model.Base.metadata.create_all(bind=engine) # this creates actual physical table in the database
 
 router=APIRouter(
     prefix="/tasks",
