@@ -8,11 +8,18 @@ from .database import engine
 from .router import vote
 from .config import settings
 from fastapi.middleware.cors import CORSMiddleware
+from contextlib import asynccontextmanager
 
 # this is no longer needed as we use alembic creates table now so no longer needed this
 # model.Base.metadata.create_all(bind=engine) # this creates actual physical table in the database
 
-app=FastAPI()
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # This runs ONLY when the server starts up (not during pytest discovery)
+    model.Base.metadata.create_all(bind=engine)
+    yield
+
+app=FastAPI(lifespan=lifespan)
 @app.get("/")
 def root():
     return {"message":"Hello world !"}

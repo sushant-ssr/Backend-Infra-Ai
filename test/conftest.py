@@ -14,7 +14,7 @@ SQLALCHEMY_DATABASE_URL=f'postgresql://{settings.database_username}:{settings.da
 #SQLALCHEMY_DATABASE_URL="postgresql://postgres:sushant@localhost:5432/fastapi_test"
 
 
-# engine=create_engine(SQLALCHEMY_DATABASE_URL) # engine factory to connect to database in sqlalchemy
+engine=create_engine(SQLALCHEMY_DATABASE_URL) # engine factory to connect to database in sqlalchemy
 
 Testing_SessionLocal=sessionmaker(autocommit=False, autoflush=False, bind=engine) # Session factory, Connect : Opens the door to the database.
 # SessionLocal()- everytime we call it it crete new idetical session obj 
