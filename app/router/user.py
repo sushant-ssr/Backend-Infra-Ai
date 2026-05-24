@@ -7,7 +7,7 @@ from ..schema import  UserCreate, UserOut
 from typing import List
 from ..utils import hash_password
 
-model.Base.metadata.create_all(bind=engine) # this creates actual physical table in the database
+# model.Base.metadata.create_all(bind=engine) # this creates actual physical table in the database
 
 router=APIRouter(
     prefix="/users",
