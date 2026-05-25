@@ -1,4 +1,4 @@
-from app import schema
+from app import schema #
 import pytest
 def test_get_all_tasks(authorized_client, test_tasks):
     res= authorized_client.get("/tasks/")
